@@ -1,0 +1,53 @@
+﻿using Banco_II.Data;
+using Banco_II.Models;
+using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
+
+namespace Banco_II.Repository
+{
+    public class StudentRepository : IStudentRepository
+    {
+        private readonly SchoolContext _context;
+        public StudentRepository(SchoolContext context)
+        {
+            _context = context;
+        }
+
+        public async Task Create(Student student)
+        {
+           await _context.Students.AddAsync(student);
+            _context.SaveChanges();
+        }
+
+        public async Task Delete(Student student)
+        {
+           _context.Students.Remove(student);
+           await _context.SaveChangesAsync();
+        }
+
+        public async Task<List<Student>> GetAll()
+        {
+            var data = await _context.Students.ToListAsync();
+            return data;
+        }
+
+        public async Task<Student?> GetById(int id)
+        {
+            var student = await _context.Students.Where(s => s.ID == id).FirstOrDefaultAsync();
+            return student;
+        }
+
+        public async Task<List<Student>> GetByName(string name)
+        {
+            var student = await _context.Students.Where(s => s.FirstMidName!.ToLower().Contains(name.ToLower())
+            ).ToListAsync();
+            return student;
+        }
+
+        public async Task Update(Student student)
+        {
+            _context.Students.Update(student);
+            await _context.SaveChangesAsync();
+        }
+    }
+}
